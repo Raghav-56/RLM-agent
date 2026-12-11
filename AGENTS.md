@@ -24,10 +24,10 @@ The README's `python -m rlm_agent ...` commands do not work: the package has no 
 
 There is no CI. Run the tests before you open a PR.
 
-## Running it costs money and runs model-written code
+## Running it can cost money and runs model-written code
 
 - Configuration comes from the environment and from `.env` files. Both `src/rlm_agent/` and the `rlm` submodule call python-dotenv's `load_dotenv()`, which searches for a `.env` and does not override variables that are already set. Which file supplies a value depends on where the `.env` files sit, so to be sure what applies, set `MODEL`, `MODAL_NAME` and keys explicitly in the environment. `MODEL` picks the backend and `MODAL_NAME` the model. Never print or commit `.env`, and use `.env.example` only for placeholders.
 - `uv run rlm-agent -p "question"`, the interactive prompt and `POST /completion` call the configured model, which can incur charges on the user's API account.
 - `runner.py` uses `RLM`'s default `local` environment: Python that the model writes runs with `exec` in this process. Its builtins table still allows `__import__` and `open`, so that code can read files and run commands with your user's permissions. Do not feed it untrusted input on a machine with secrets unless the user asks.
-- `serve` binds to `0.0.0.0` unless `--host` or `HOST` says otherwise, and `POST /completion` has no authentication. Anyone who can reach the port can spend model credit and run model-written code on this machine. Use `--host 127.0.0.1` for local checks.
+- `serve` binds to `0.0.0.0` unless `--host` or `HOST` says otherwise, and `POST /completion` has no authentication. Anyone who can reach the port can trigger model calls (which can incur charges) and run model-written code on this machine. Use `--host 127.0.0.1` for local checks.
 - Starting the server and loading `/` or `/docs` makes no model call.
