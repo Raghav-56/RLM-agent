@@ -18,7 +18,7 @@ uv run pytest tests                        # this package's 8 tests
 uv run rlm-agent --help
 ```
 
-pytest comes in through the `rlm` workspace member. Keep the `tests` path: a bare `uv run pytest` also collects the submodule's suite (about 280 tests), and some of those call the real Gemini and OpenRouter APIs, which is billable, whenever `GEMINI_API_KEY` or `OPENROUTER_API_KEY` is set (the `.env` files can set them too). To run that suite, unset those keys first unless the user asks for live tests.
+pytest comes in through the `rlm` workspace member. Keep the `tests` path: a bare `uv run pytest` also collects the submodule's suite (about 280 tests), and some of those call the real Gemini and OpenRouter APIs, which is billable, whenever `GEMINI_API_KEY` or `OPENROUTER_API_KEY` is set. `rlm` loads `.env` on import, so a `.env` file can set them even when your shell does not. Run that suite only after checking that neither key is set in the environment or in any `.env` above the checkout, unless the user asks for live tests.
 
 The README's `python -m rlm_agent ...` commands do not work: the package has no `__main__.py`. Use the `rlm-agent` script instead, for example `uv run rlm-agent serve --host 127.0.0.1 --port 8000`. The `-p` form calls a model (see below).
 
