@@ -14,11 +14,11 @@ Python 3.12 (`.python-version`) and uv. The submodule URL is SSH. If SSH to GitH
 
 ```sh
 git -c url."https://github.com/".insteadOf=git@github.com: submodule update --init
-uv run --with pytest pytest tests          # 8 tests, well under a second
+uv run pytest tests                        # this package's 8 tests
 uv run rlm-agent --help
 ```
 
-pytest is not a declared dependency, hence `--with pytest`. Plain `pytest` without the `tests` path also collects the submodule's own suite (about 280 tests, 30 s).
+pytest comes in through the `rlm` workspace member. Keep the `tests` path: a bare `uv run pytest` also collects the submodule's suite (about 280 tests), and some of those call the real Gemini and OpenRouter APIs, which is billable, whenever `GEMINI_API_KEY` or `OPENROUTER_API_KEY` is set (the `.env` files can set them too). To run that suite, unset those keys first unless the user asks for live tests.
 
 The README's `python -m rlm_agent ...` commands do not work: the package has no `__main__.py`. Use the `rlm-agent` script instead, for example `uv run rlm-agent serve --host 127.0.0.1 --port 8000`. The `-p` form calls a model (see below).
 
