@@ -20,14 +20,14 @@ uv run rlm-agent --help
 
 pytest is not a declared dependency, hence `--with pytest`. Plain `pytest` without the `tests` path also collects the submodule's own suite (about 280 tests, 30 s).
 
-The README's `python -m rlm_agent ...` commands do not work: the package has no `__main__.py`. Use the `rlm-agent` script instead, for example `uv run rlm-agent -p "question"` or `uv run rlm-agent serve --host 127.0.0.1 --port 8000`.
+The README's `python -m rlm_agent ...` commands do not work: the package has no `__main__.py`. Use the `rlm-agent` script instead, for example `uv run rlm-agent serve --host 127.0.0.1 --port 8000`. The `-p` form calls a model (see below).
 
 There is no CI. Run the tests before you open a PR.
 
 ## Running it costs money and runs model-written code
 
-- Configuration comes from the environment and from a `.env` file in the working directory (`load_dotenv()`). `MODEL` picks the backend and `MODAL_NAME` the model. Never print or commit `.env`, and use `.env.example` only for placeholders.
-- `rlm-agent -p ...`, the interactive prompt and `POST /completion` call the configured model, which spends the user's API credit.
+- Configuration comes from the environment and from a `.env` file. `load_dotenv()` in `cli_app.py` and `runner.py` searches upward from those modules' directory, not from the working directory, so it finds this checkout's root `.env` wherever you run from. Variables already set in the environment take precedence. `MODEL` picks the backend and `MODAL_NAME` the model. Never print or commit `.env`, and use `.env.example` only for placeholders.
+- `uv run rlm-agent -p "question"`, the interactive prompt and `POST /completion` call the configured model, which spends the user's API credit.
 - `runner.py` uses `RLM`'s default `local` environment: Python that the model writes runs with `exec` in this process. Its builtins table still allows `__import__` and `open`, so that code can read files and run commands with your user's permissions. Do not feed it untrusted input on a machine with secrets unless the user asks.
-- `serve` binds to `0.0.0.0` unless `--host` or `HOST` says otherwise. Use `--host 127.0.0.1` for local checks.
+- `serve` binds to `0.0.0.0` unless `--host` or `HOST` says otherwise, and `POST /completion` has no authentication. Anyone who can reach the port can spend model credit and run model-written code on this machine. Use `--host 127.0.0.1` for local checks.
 - Starting the server and loading `/` or `/docs` makes no model call.
